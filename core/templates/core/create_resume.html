@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Create New Resume</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="mt-4 shadow p-4 bg-white rounded">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save Resume</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

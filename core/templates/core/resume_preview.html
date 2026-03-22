@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="mb-4 d-print-none text-center">
+        <a href="{% url 'resume_detail' resume.pk %}" class="btn btn-outline-secondary">⬅ Back to Editor</a>
+        <button id="download-btn" class="btn btn-danger ms-2">📄 Download PDF</button>
+    </div>
+
+    <div id="resume-document" class="shadow p-0 mb-5 bg-white rounded overflow-hidden" style="width: 210mm; min-height: 297mm; margin: auto;">
+        <div class="row g-0" style="min-height: 297mm;">
+
+            <div class="col-md-4 bg-light p-4 border-end" style="min-height: 297mm;">
+
+                {% if resume.profile_image %}
+                <div class="mb-4 text-center">
+                    <img src="{{ resume.profile_image.url }}" alt="Profile Photo" class="rounded-circle shadow" style="width: 130px; height: 130px; object-fit: cover; border: 4px solid white;">
+                </div>
+                {% endif %}
+
+                <h2 class="text-primary fw-bold text-uppercase mb-4" style="word-break: break-word; line-height: 1.2;">
+                    {{ resume.first_name }}<br>{{ resume.last_name }}
+                </h2>
+
+                <h5 class="border-bottom pb-2 border-primary border-2 mb-3 text-uppercase" style="letter-spacing: 2px; font-size: 0.9rem;">Contact</h5>
+                <div class="mb-4" style="font-size: 0.85rem;">
+                    <p class="mb-1 text-secondary"><strong>Email:</strong> {{ resume.email }}</p>
+                    <p class="mb-1 text-secondary"><strong>Phone:</strong> {{ resume.phone }}</p>
+                </div>
+
+                <h5 class="border-bottom pb-2 border-primary border-2 mb-3 text-uppercase" style="letter-spacing: 2px; font-size: 0.9rem;">Profile</h5>
+                {% if resume.about %}
+                    <p class="text-secondary mb-4" style="font-size: 0.85rem; line-height: 1.5;">{{ resume.about|linebreaks }}</p>
+                {% endif %}
+
+                <h5 class="border-bottom pb-2 border-primary border-2 mb-3 text-uppercase" style="letter-spacing: 2px; font-size: 0.9rem;">Skills</h5>
+                <ul class="list-unstyled">
+                {% for skill in resume.skill_set.all %}
+                    <li class="mb-2 text-secondary" style="font-size: 0.85rem;">
+                        <strong>{{ skill.name }}</strong><br>
+                        <small class="text-muted">{{ skill.level }}</small>
+                    </li>
+                {% empty %}
+                    <li class="text-muted small">No skills added yet.</li>
+                {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-md-8 p-4">
+
+                <h3 class="border-bottom pb-2 text-uppercase mb-4 text-primary" style="letter-spacing: 2px;">Experience</h3>
+                {% for exp in resume.experience_set.all|dictsortreversed:"start_date" %}
+                    <div class="mb-4">
+                        <h5 class="mb-0 fw-bold text-dark">{{ exp.position }}</h5>
+                        <p class="text-primary fw-semibold mb-1">{{ exp.company_name }}</p>
+                        <p class="text-muted small mb-2 font-monospace">
+                            {{ exp.start_date|date:"M Y" }} - {% if exp.end_date %}{{ exp.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                        </p>
+                        <p class="text-secondary" style="font-size: 0.95rem;">{{ exp.description }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No experience added yet.</p>
+                {% endfor %}
+
+                <h3 class="border-bottom pb-2 text-uppercase mb-4 mt-4 text-primary" style="letter-spacing: 2px;">Education</h3>
+                {% for edu in resume.education_set.all|dictsortreversed:"start_date" %}
+                    <div class="mb-4">
+                        <h5 class="mb-0 fw-bold text-dark">{{ edu.degree }}</h5>
+                        <p class="text-primary fw-semibold mb-1">{{ edu.institution }}</p>
+                        <p class="text-muted small mb-1 font-monospace">
+                            {{ edu.start_date|date:"M Y" }} - {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                        </p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No education added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    document.getElementById('download-btn').addEventListener('click', function() {
+        var element = document.getElementById('resume-document');
+        var opt = {
+            margin:       0,
+            filename:     '{{ resume.first_name }}_{{ resume.last_name }}_Resume.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    });
+</script>
+{% endblock %}

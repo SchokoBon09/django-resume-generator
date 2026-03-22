@@ -1,0 +1,12 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <h2>Служба поддержки</h2>
+    <p>Напишите нам, если у вас возникли вопросы:</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Отправить сообщение</button>
+    </form>
+{% endblock %}

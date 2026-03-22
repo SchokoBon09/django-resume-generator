@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4">My Resumes</h2>
+
+        <div class="list-group shadow-sm">
+            {% for resume in resumes %}
+                <a href="{% url 'resume_detail' resume.pk %}" class="list-group-item list-group-item-action fw-bold text-primary fs-5 py-3">
+                    📄 {{ resume.name }}
+                </a>
+            {% empty %}
+                <div class="alert alert-info text-center mt-3">
+                    You don't have any resumes yet. <a href="{% url 'create_resume' %}" class="alert-link">Create your first one!</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
